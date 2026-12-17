@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -10,14 +10,36 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <style>
-    :root {
+    :root[data-theme="dark"] {
       --bg-dark: #0a0a0a;
+      --header-bg: #121212;
       --card-bg: #161616;
+      --card-surface: #1b1b1b;
+      --branch-bg: #161616;
+      --branch-hover: #221112;
+      --text-white: #ffffff;
+      --text-muted: #c4c4c4;
+      --border-soft: rgba(255, 255, 255, 0.09);
+      --footer-color: #777777;
+    }
+
+    :root[data-theme="light"] {
+      --bg-dark: #f7f4f4;
+      --header-bg: #ffffff;
+      --card-bg: #ffffff;
+      --card-surface: #ffffff;
+      --branch-bg: #ffffff;
+      --branch-hover: #fff1f1;
+      --text-white: #141414;
+      --text-muted: #555555;
+      --border-soft: rgba(227, 27, 35, 0.2);
+      --footer-color: #666666;
+    }
+
+    :root {
       --frame-red: #b8141b;
       --vivid-red: #e31b23;
       --dark-red-panel: #7a0c11;
-      --text-white: #ffffff;
-      --text-muted: #c4c4c4;
       --border-color: rgba(227, 27, 35, 0.65);
     }
 
@@ -34,6 +56,7 @@
       color: var(--text-white);
       min-height: 100vh;
       overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     /* ========== شاشة الدخول (Splash Screen) ========== */
@@ -113,7 +136,7 @@
 
     .splash-subtitle {
       font-size: 0.95rem;
-      color: var(--text-muted);
+      color: #c4c4c4;
       margin-bottom: 22px;
     }
 
@@ -141,55 +164,96 @@
 
     /* ========== الهيدر ========== */
     header {
-      background: #121212;
+      background: var(--header-bg);
       border-bottom: 2.5px solid var(--vivid-red);
-      padding: 13px 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      transition: background-color 0.25s ease;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .brand img {
-      width: 50px;
-      height: 50px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       border: 2px solid var(--vivid-red);
       object-fit: cover;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .brand h1 {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 900;
       line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 99px;
+      background: transparent;
+      color: var(--text-white);
+      border: 1.8px solid var(--vivid-red);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover,
+    .theme-btn:active {
+      background: var(--vivid-red);
+      color: #ffffff;
     }
 
     .fb-btn {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: #1877f2;
-      color: #fff;
-      display: flex;
+      background: linear-gradient(135deg, var(--vivid-red), var(--dark-red-panel));
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       text-decoration: none;
-      font-size: 1.2rem;
-      box-shadow: 0 4px 14px rgba(24, 119, 242, 0.5);
-      transition: transform 0.2s;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 14px rgba(227, 27, 35, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .fb-btn:hover { transform: scale(1.08); }
+    .fb-btn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 6px 18px rgba(227, 27, 35, 0.65);
+    }
 
     /* ========== المحتوى الرئيسي ========== */
     .container {
@@ -230,7 +294,7 @@
       flex-direction: column;
       align-items: center;
       gap: 9px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
@@ -269,7 +333,7 @@
       .category-card h3 { font-size: 1.25rem; }
     }
 
-    /* ========== شاشة الأصناف (كل تنين جنب بعض دائماً) ========== */
+    /* ========== شاشة الأصناف ========== */
     #items-view { display: none; }
 
     .back-btn {
@@ -300,7 +364,7 @@
     }
 
     .item-card {
-      background: linear-gradient(180deg, #1b1b1b 0%, #111111 100%);
+      background: var(--card-surface);
       border: 1.5px solid rgba(227, 27, 35, 0.55);
       border-radius: 18px;
       padding: 8px 8px 12px;
@@ -308,8 +372,8 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.25s ease;
     }
 
     .item-card:hover {
@@ -318,11 +382,12 @@
     }
 
     .item-img-box {
+      position: relative;
       width: 100%;
       border-radius: 12px;
       overflow: hidden;
       line-height: 0;
-      cursor: zoom-in;
+      cursor: pointer;
     }
 
     .item-img-box img {
@@ -330,6 +395,21 @@
       height: auto;
       display: block;
       filter: saturate(1.18) contrast(1.05);
+    }
+
+    .item-detail-badge {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: rgba(15, 15, 15, 0.82);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      line-height: 1.4;
+      pointer-events: none;
     }
 
     .item-info {
@@ -345,7 +425,7 @@
     .item-info h4 {
       font-size: 1rem;
       font-weight: 900;
-      color: #ffffff;
+      color: var(--text-white);
       line-height: 1.3;
     }
 
@@ -377,22 +457,24 @@
       border: 1px dashed var(--border-color);
     }
 
-    /* ========== قسم الأفرع وأرقام الاتصال ========== */
+    /* ========== قسم الأفرع وأرقام الاتصال (مصغرة + موقع + خرائط غوغل) ========== */
     .branches-section {
-      margin-top: 34px;
-      background: #141414;
+      margin-top: 28px;
+      background: var(--card-bg);
       border: 1.5px solid var(--border-color);
-      border-radius: 20px;
-      padding: 18px 14px;
+      border-radius: 18px;
+      padding: 14px 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      transition: background-color 0.25s ease;
     }
 
     .branches-title {
-      font-size: 1.1rem;
+      font-size: 1rem;
       font-weight: 900;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .branches-title i { color: var(--vivid-red); }
@@ -400,90 +482,220 @@
     .branches-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     @media (min-width: 640px) {
       .branches-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    .branch-btn {
+    .branch-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: #1d1d1d;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 14px;
-      padding: 12px 14px;
-      text-decoration: none;
-      color: #fff;
-      transition: all 0.2s;
+      gap: 8px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 10px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .branch-btn:hover,
-    .branch-btn:active {
-      background: rgba(227, 27, 35, 0.2);
+    .branch-card:hover {
+      background: var(--branch-hover);
       border-color: var(--vivid-red);
     }
 
-    .branch-details { display: flex; flex-direction: column; gap: 2px; }
-    .branch-name { font-size: 0.86rem; font-weight: 700; color: #f5f5f5; }
-    .branch-phone { font-size: 0.95rem; font-weight: 900; color: #ff595f; direction: ltr; text-align: right; }
+    .branch-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
 
-    .call-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--vivid-red);
-      color: #fff;
+    .branch-location {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-white);
+      line-height: 1.25;
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 4px;
+    }
+
+    .branch-location i {
+      color: var(--vivid-red);
+      font-size: 0.74rem;
       flex-shrink: 0;
     }
 
-    /* ========== عارض الصور المكبر (Lightbox) ========== */
-    #lightbox {
+    .branch-phone {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--vivid-red);
+      direction: ltr;
+      text-align: right;
+      line-height: 1.2;
+    }
+
+    .branch-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .map-btn {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 9px;
+      background: rgba(227, 27, 35, 0.14);
+      color: var(--vivid-red);
+      border: 1px solid rgba(227, 27, 35, 0.45);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      transition: all 0.2s ease;
+    }
+
+    .map-btn:hover,
+    .map-btn:active {
+      background: var(--vivid-red);
+      color: #ffffff;
+    }
+
+    .call-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--vivid-red);
+      color: #ffffff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      box-shadow: 0 2px 8px rgba(227, 27, 35, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .call-btn:hover,
+    .call-btn:active {
+      transform: scale(1.06);
+    }
+
+    /* ========== نافذة تفاصيل الصنف والصورة المكبرة ========== */
+    #detail-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.94);
+      background: rgba(0, 0, 0, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 10000;
-      padding: 20px;
+      padding: 18px;
       backdrop-filter: blur(8px);
     }
 
-    #lightbox.active { display: flex; }
+    #detail-modal.active { display: flex; }
 
-    #lightbox img {
-      max-width: 100%;
-      max-height: 85vh;
-      border-radius: 16px;
+    .detail-box {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg);
       border: 2px solid var(--vivid-red);
-      box-shadow: 0 0 30px rgba(227, 27, 35, 0.45);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 12px 36px rgba(227, 27, 35, 0.4);
+      text-align: center;
+      animation: modalPop 0.2s ease;
     }
 
-    .close-lightbox {
+    @keyframes modalPop {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .close-detail {
       position: absolute;
-      top: 20px;
-      left: 20px;
-      width: 44px;
-      height: 44px;
+      top: 10px;
+      left: 10px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: var(--vivid-red);
       color: #fff;
-      border: none;
-      font-size: 1.4rem;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      font-size: 1.2rem;
+      font-weight: 900;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .detail-img-wrap {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #111;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 12px;
+    }
+
+    .detail-img-wrap img {
+      width: 100%;
+      max-height: 55vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .detail-category {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--vivid-red);
+      background: rgba(227, 27, 35, 0.14);
+      padding: 2px 10px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+
+    .detail-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--text-white);
+      margin-bottom: 6px;
+    }
+
+    .detail-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .detail-price {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--vivid-red), var(--dark-red-panel));
+      color: #ffffff;
+      padding: 6px 18px;
+      border-radius: 99px;
+      font-weight: 900;
+      font-size: 1rem;
     }
 
     footer {
       text-align: center;
       padding: 18px;
-      color: #777;
+      color: var(--footer-color);
       font-size: 0.82rem;
     }
   </style>
@@ -505,14 +717,20 @@
   <!-- الهيدر -->
   <header>
     <div class="brand">
-      <img src="logo.png" alt="مطعم ربيع الشام" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/80/111111/e31b23?text=Logo'" />
+      <img src="logo.png" alt="مطعم ربيع الشام" onclick="openImageOnly(this.src, 'مطعم ربيع الشام')" onerror="this.src='https://via.placeholder.com/80/111111/e31b23?text=Logo'" />
       <div>
         <h1>مطعم ربيع الشام</h1>
       </div>
     </div>
-    <a href="https://www.facebook.com/share/1CgRKfj5C9/?mibextid=wwXIfr" target="_blank" rel="noopener" class="fb-btn" title="صفحتنا على فيسبوك">
-      <i class="fa-brands fa-facebook-f"></i>
-    </a>
+    <div class="header-actions">
+      <button type="button" class="theme-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="تبديل الوضع الليلي والنهاري">
+        <i class="fa-solid fa-sun" id="theme-icon"></i>
+        <span id="theme-label">نهاري</span>
+      </button>
+      <a href="https://www.facebook.com/share/1CgRKfj5C9/?mibextid=wwXIfr" target="_blank" rel="noopener" class="fb-btn" title="صفحتنا على فيسبوك">
+        <i class="fa-brands fa-facebook-f"></i>
+      </a>
+    </div>
   </header>
 
   <main class="container">
@@ -535,44 +753,64 @@
       <div id="items-grid" class="items-grid"></div>
     </section>
 
-    <!-- الأفرع وأرقام الاتصال المباشر -->
+    <!-- الأفرع وأرقام الاتصال والمواقع على خرائط غوغل -->
     <section class="branches-section">
       <div class="branches-title">
-        <i class="fa-solid fa-phone-volume"></i>
-        <span>أفرعنا - اضغط للاتصال المباشر</span>
+        <i class="fa-solid fa-location-dot"></i>
+        <span>أفرعنا - اتصال وموقع غوغل ماب</span>
       </div>
       <div class="branches-grid">
-        <a href="tel:0936400098" class="branch-btn">
-          <div class="branch-details">
-            <span class="branch-name">دمر البلد - مقابل المستوصف</span>
+        <div class="branch-card">
+          <div class="branch-info">
+            <span class="branch-location"><i class="fa-solid fa-map-pin"></i> دمر البلد - مقابل المستوصف</span>
             <span class="branch-phone">0936400098</span>
           </div>
-          <div class="call-icon"><i class="fa-solid fa-phone"></i></div>
-        </a>
+          <div class="branch-actions">
+            <a href="https://www.google.com/maps/search/?api=1&query=%D8%AF%D9%85%D8%B1+%D8%A7%D9%84%D8%A8%D9%84%D8%AF+%D9%85%D9%82%D8%A7%D8%A8%D9%84+%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%88%D8%B5%D9%81+%D8%AF%D9%85%D8%B4%D9%82" target="_blank" rel="noopener" class="map-btn" title="فتح الموقع على غوغل ماب">
+              <i class="fa-solid fa-map-location-dot"></i> الموقع
+            </a>
+            <a href="tel:0936400098" class="call-btn" title="اتصال مباشر"><i class="fa-solid fa-phone"></i></a>
+          </div>
+        </div>
 
-        <a href="tel:0954444735" class="branch-btn">
-          <div class="branch-details">
-            <span class="branch-name">جسر دمر البلد - جانب كازية دعبول</span>
+        <div class="branch-card">
+          <div class="branch-info">
+            <span class="branch-location"><i class="fa-solid fa-map-pin"></i> جسر دمر البلد - جانب كازية دعبول</span>
             <span class="branch-phone">0954444735</span>
           </div>
-          <div class="call-icon"><i class="fa-solid fa-phone"></i></div>
-        </a>
+          <div class="branch-actions">
+            <a href="https://www.google.com/maps/search/?api=1&query=%D8%AC%D8%B3%D8%B1+%D8%AF%D9%85%D8%B1+%D8%A7%D9%84%D8%A8%D9%84%D8%AF+%D9%83%D8%A7%D8%B2%D9%8A%D8%A9+%D8%AF%D8%B9%D8%A8%D9%88%D9%84+%D8%AF%D9%85%D8%B4%D9%82" target="_blank" rel="noopener" class="map-btn" title="فتح الموقع على غوغل ماب">
+              <i class="fa-solid fa-map-location-dot"></i> الموقع
+            </a>
+            <a href="tel:0954444735" class="call-btn" title="اتصال مباشر"><i class="fa-solid fa-phone"></i></a>
+          </div>
+        </div>
 
-        <a href="tel:0932999113" class="branch-btn">
-          <div class="branch-details">
-            <span class="branch-name">مشروع دمر الجزيرة 9 - جانب مطعم برادايس</span>
+        <div class="branch-card">
+          <div class="branch-info">
+            <span class="branch-location"><i class="fa-solid fa-map-pin"></i> مشروع دمر الجزيرة 9 - جانب مطعم برادايس</span>
             <span class="branch-phone">0932999113</span>
           </div>
-          <div class="call-icon"><i class="fa-solid fa-phone"></i></div>
-        </a>
+          <div class="branch-actions">
+            <a href="https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B4%D8%B1%D9%88%D8%B9+%D8%AF%D9%85%D8%B1+%D8%A7%D9%84%D8%AC%D8%B2%D9%8A%D8%B1%D8%A9+9+%D8%AF%D9%85%D8%B4%D9%82" target="_blank" rel="noopener" class="map-btn" title="فتح الموقع على غوغل ماب">
+              <i class="fa-solid fa-map-location-dot"></i> الموقع
+            </a>
+            <a href="tel:0932999113" class="call-btn" title="اتصال مباشر"><i class="fa-solid fa-phone"></i></a>
+          </div>
+        </div>
 
-        <a href="tel:0113133999" class="branch-btn">
-          <div class="branch-details">
-            <span class="branch-name">مشروع دمر طريق التراسات - جانب صيدلية مهند</span>
+        <div class="branch-card">
+          <div class="branch-info">
+            <span class="branch-location"><i class="fa-solid fa-map-pin"></i> مشروع دمر طريق التراسات - جانب صيدلية مهند</span>
             <span class="branch-phone">0113133999</span>
           </div>
-          <div class="call-icon"><i class="fa-solid fa-phone"></i></div>
-        </a>
+          <div class="branch-actions">
+            <a href="https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B4%D8%B1%D9%88%D8%B9+%D8%AF%D9%85%D8%B1+%D8%B7%D8%B1%D9%8A%D9%82+%D8%A7%D9%84%D8%AA%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA+%D8%AF%D9%85%D8%B4%D9%82" target="_blank" rel="noopener" class="map-btn" title="فتح الموقع على غوغل ماب">
+              <i class="fa-solid fa-map-location-dot"></i> الموقع
+            </a>
+            <a href="tel:0113133999" class="call-btn" title="اتصال مباشر"><i class="fa-solid fa-phone"></i></a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -581,10 +819,18 @@
     جميع الحقوق محفوظة &copy; مطعم ربيع الشام
   </footer>
 
-  <!-- عارض تكبير الصورة -->
-  <div id="lightbox" onclick="closeLightbox(event)">
-    <button class="close-lightbox" onclick="closeLightbox(event)">&times;</button>
-    <img id="lightbox-img" src="" alt="صورة مكبرة" />
+  <!-- نافذة تفاصيل الصنف والصورة المكبرة -->
+  <div id="detail-modal" onclick="closeDetailModal(event)">
+    <div class="detail-box" onclick="event.stopPropagation()">
+      <button type="button" class="close-detail" onclick="closeDetailModal(event, true)">&times;</button>
+      <div class="detail-img-wrap">
+        <img id="detail-img" src="" alt="صورة الصنف" />
+      </div>
+      <span id="detail-cat" class="detail-category" style="display:none;"></span>
+      <h3 id="detail-title" class="detail-title"></h3>
+      <p id="detail-desc" class="detail-desc"></p>
+      <div id="detail-price" class="detail-price" style="display:none;"></div>
+    </div>
   </div>
 
   <script type="module">
@@ -604,6 +850,31 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    // الوضع الليلي والنهاري
+    const THEME_KEY = "rabee_theme_mode";
+    function applyTheme(mode) {
+      document.documentElement.setAttribute("data-theme", mode);
+      const icon = document.getElementById("theme-icon");
+      const label = document.getElementById("theme-label");
+      if (mode === "light") {
+        icon.className = "fa-solid fa-moon";
+        label.textContent = "ليلي";
+      } else {
+        icon.className = "fa-solid fa-sun";
+        label.textContent = "نهاري";
+      }
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    applyTheme(savedTheme);
+
+    window.toggleTheme = function () {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    };
+
     setTimeout(() => {
       document.getElementById("splash-screen").classList.add("hide");
     }, 2000);
@@ -620,13 +891,23 @@
     const ITEM_CACHE_KEY = "rabee_items_cache";
 
     let allItems = [];
+    let currentCategoryName = "";
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
 
     function renderCategories(categories) {
       const catGrid = document.getElementById("categories-grid");
       catGrid.innerHTML = categories.map((cat) => `
-        <div class="category-card" onclick="openCategory('${cat.id}', '${cat.name.replace(/'/g, "\\'")}')">
+        <div class="category-card" onclick="openCategory('${escapeAttr(cat.id)}', '${escapeAttr(cat.name)}')">
           <div class="category-img-box">
-            <img src="${cat.image || 'logo.png'}" alt="${cat.name}" loading="eager" onerror="this.src='logo.png'" />
+            <img src="${escapeAttr(cat.image || 'logo.png')}" alt="${escapeAttr(cat.name)}" loading="eager" onerror="this.src='logo.png'" />
           </div>
           <h3>${cat.name}</h3>
         </div>
@@ -671,6 +952,7 @@
     syncFromFirebase();
 
     window.openCategory = function (catId, catName) {
+      currentCategoryName = catName;
       document.getElementById("categories-view").style.display = "none";
       document.getElementById("items-view").style.display = "block";
       document.getElementById("selected-category-title").textContent = catName;
@@ -685,8 +967,9 @@
 
       itemsGrid.innerHTML = filtered.map((item) => `
         <div class="item-card">
-          <div class="item-img-box" onclick="openLightbox('${(item.image || 'logo.png').replace(/'/g, "\\'")}')">
-            <img src="${item.image || 'logo.png'}" alt="${item.name}" onerror="this.src='logo.png'" />
+          <div class="item-img-box" onclick="openItemDetails('${escapeAttr(item.id)}')">
+            <img src="${escapeAttr(item.image || 'logo.png')}" alt="${escapeAttr(item.name)}" onerror="this.src='logo.png'" />
+            <span class="item-detail-badge"><i class="fa-solid fa-eye"></i> تفاصيل</span>
           </div>
           <div class="item-info">
             <div>
@@ -706,14 +989,50 @@
       document.getElementById("categories-view").style.display = "block";
     };
 
-    window.openLightbox = function (src) {
-      document.getElementById("lightbox-img").src = src;
-      document.getElementById("lightbox").classList.add("active");
+    window.openItemDetails = function (itemId) {
+      const item = allItems.find((i) => i.id === itemId);
+      if (!item) return;
+
+      document.getElementById("detail-img").src = item.image || "logo.png";
+
+      const catBadge = document.getElementById("detail-cat");
+      if (currentCategoryName) {
+        catBadge.textContent = currentCategoryName;
+        catBadge.style.display = "inline-block";
+      } else {
+        catBadge.style.display = "none";
+      }
+
+      document.getElementById("detail-title").textContent = item.name || "";
+
+      const descEl = document.getElementById("detail-desc");
+      descEl.textContent = item.description && item.description.trim()
+        ? item.description.trim()
+        : "صنف محضّر طازجاً في مطعم ربيع الشام.";
+
+      const priceEl = document.getElementById("detail-price");
+      if (item.price) {
+        priceEl.textContent = `${item.price} ل.س`;
+        priceEl.style.display = "inline-block";
+      } else {
+        priceEl.style.display = "none";
+      }
+
+      document.getElementById("detail-modal").classList.add("active");
     };
 
-    window.closeLightbox = function (e) {
-      if (e.target.id === "lightbox" || e.target.classList.contains("close-lightbox")) {
-        document.getElementById("lightbox").classList.remove("active");
+    window.openImageOnly = function (src, title) {
+      document.getElementById("detail-img").src = src || "logo.png";
+      document.getElementById("detail-cat").style.display = "none";
+      document.getElementById("detail-title").textContent = title || "";
+      document.getElementById("detail-desc").textContent = "";
+      document.getElementById("detail-price").style.display = "none";
+      document.getElementById("detail-modal").classList.add("active");
+    };
+
+    window.closeDetailModal = function (e, force = false) {
+      if (force || (e && e.target.id === "detail-modal")) {
+        document.getElementById("detail-modal").classList.remove("active");
       }
     };
   </script>
