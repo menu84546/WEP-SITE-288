@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>منيو مطعم ربيع الشام</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --bg-dark: #0a0a0a;
+      --card-bg: #161616;
+      --frame-red: #b8141b;
+      --vivid-red: #e31b23;
+      --dark-red-panel: #7a0c11;
+      --text-white: #ffffff;
+      --text-muted: #c4c4c4;
+      --border-color: rgba(227, 27, 35, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========== شاشة الدخول (Splash Screen) ========== */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #330406 0%, #090909 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .logo-ring-wrapper {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .logo-ring-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 4px solid transparent;
+      border-top-color: var(--vivid-red);
+      border-right-color: var(--vivid-red);
+      animation: spinRing 1.2s linear infinite;
+      box-shadow: 0 0 28px rgba(227, 27, 35, 0.7);
+    }
+
+    .logo-ring-wrapper::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.3);
+      animation: spinRingReverse 4s linear infinite;
+    }
+
+    .splash-logo {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #fff;
+      background: #111;
+      animation: pulseLogo 2s ease-in-out infinite;
+    }
+
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    @keyframes spinRingReverse { to { transform: rotate(-360deg); } }
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .splash-title {
+      font-size: 1.6rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: #fff;
+      text-shadow: 0 2px 14px rgba(227, 27, 35, 0.8);
+    }
+
+    .splash-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .loading-bar-container {
+      width: 220px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .loading-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff595f, var(--vivid-red), #ff595f);
+      border-radius: 99px;
+      animation: loadProgress 2s ease-in-out forwards;
+      box-shadow: 0 0 14px var(--vivid-red);
+    }
+
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* ========== الهيدر ========== */
+    header {
+      background: #121212;
+      border-bottom: 2.5px solid var(--vivid-red);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid var(--vivid-red);
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .fb-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #1877f2;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 14px rgba(24, 119, 242, 0.5);
+      transition: transform 0.2s;
+    }
+
+    .fb-btn:hover { transform: scale(1.08); }
+
+    /* ========== المحتوى الرئيسي ========== */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      border-right: 4px solid var(--vivid-red);
+      padding-right: 12px;
+    }
+
+    .section-heading h2 {
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    /* ========== كروت الأقسام (على مقاس الصورة تماماً بدون حواف سوداء + كرتين جنب بعض) ========== */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .category-card {
+      background: linear-gradient(180deg, #9d1117 0%, #5c080c 100%);
+      border: 2px solid #e0242b;
+      border-radius: 18px;
+      padding: 8px 8px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .category-card:hover,
+    .category-card:active {
+      transform: translateY(-3px);
+      border-color: #ff474e;
+      box-shadow: 0 12px 26px rgba(227, 27, 35, 0.42);
+    }
+
+    .category-img-box {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .category-img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: saturate(1.15) contrast(1.05);
+    }
+
+    .category-card h3 {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-align: center;
+      line-height: 1.25;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (min-width: 640px) {
+      .categories-grid {
+        gap: 16px;
+      }
+      .category-card h3 {
+        font-size: 1.25rem;
+      }
+    }
+
+    /* ========== شاشة الأصناف (الشاشة الثانية) ========== */
+    #items-view { display: none; }
+
+    .back-btn {
+      background: linear-gradient(135deg, var(--vivid-red), var(--dark-red-panel));
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(227, 27, 35, 0.45);
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .items-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .item-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-right: 4px solid var(--vivid-red);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .item-card img {
+      width: 96px;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+      filter: saturate(1.18) contrast(1.05);
+      flex-shrink: 0;
+      border: 1.5px solid var(--vivid-red);
+      cursor: zoom-in;
+    }
+
+    .item-info { flex: 1; }
+    .item-info h4 { font-size: 1.05rem; font-weight: 800; margin-bottom: 4px; }
+    .item-info p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; line-height: 1.4; }
+
+    .item-price {
+      display: inline-block;
+      background: var(--vivid-red);
+      color: #ffffff;
+      padding: 3px 11px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.92rem;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 36px 15px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px dashed var(--border-color);
+    }
+
+    /* ========== قسم الأفرع وأرقام الاتصال ========== */
+    .branches-section {
+      margin-top: 34px;
+      background: #141414;
+      border: 1.5px solid var(--border-color);
+      border-radius: 20px;
+      padding: 18px 14px;
+    }
+
+    .branches-title {
+      font-size: 1.1rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .branches-title i { color: var(--vivid-red); }
+
+    .branches-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .branches-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .branch-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #1d1d1d;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: #fff;
+      transition: all 0.2s;
+    }
+
+    .branch-btn:hover,
+    .branch-btn:active {
+      background: rgba(227, 27, 35, 0.2);
+      border-color: var(--vivid-red);
+    }
+
+    .branch-details { display: flex; flex-direction: column; gap: 2px; }
+    .branch-name { font-size: 0.86rem; font-weight: 700; color: #f5f5f5; }
+    .branch-phone { font-size: 0.95rem; font-weight: 900; color: #ff595f; direction: ltr; text-align: right; }
+
+    .call-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--vivid-red);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ========== عارض الصور المكبر (Lightbox) ========== */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    #lightbox.active { display: flex; }
+
+    #lightbox img {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 16px;
+      border: 2px solid var(--vivid-red);
+      box-shadow: 0 0 30px rgba(227, 27, 35, 0.45);
+    }
+
+    .close-lightbox {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--vivid-red);
+      color: #fff;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      color: #777;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة الدخول المتحركة (ثانيتين) -->
+  <div id="splash-screen">
+    <div class="logo-ring-wrapper">
+      <img src="logo.png" alt="لوغو مطعم ربيع الشام" class="splash-logo" onerror="this.src='https://via.placeholder.com/150/111111/e31b23?text=Logo'" />
+    </div>
+    <h1 class="splash-title">مطعم ربيع الشام</h1>
+    <p class="splash-subtitle">فول • حمص • مسبحة • متبل • فلافل • بطاطا</p>
+    <div class="loading-bar-container">
+      <div class="loading-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- الهيدر -->
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="مطعم ربيع الشام" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/80/111111/e31b23?text=Logo'" />
+      <div>
+        <h1>مطعم ربيع الشام</h1>
+      </div>
+    </div>
+    <a href="https://www.facebook.com/share/1CgRKfj5C9/?mibextid=wwXIfr" target="_blank" rel="noopener" class="fb-btn" title="صفحتنا على فيسبوك">
+      <i class="fa-brands fa-facebook-f"></i>
+    </a>
+  </header>
+
+  <main class="container">
+    <!-- الشاشة الأولى: كروت الأقسام -->
+    <section id="categories-view">
+      <div class="section-heading">
+        <h2>أقسام القائمة</h2>
+      </div>
+      <div id="categories-grid" class="categories-grid"></div>
+    </section>
+
+    <!-- الشاشة الثانية: أصناف القسم المحدد -->
+    <section id="items-view">
+      <button class="back-btn" onclick="showCategories()">
+        <i class="fa-solid fa-arrow-right"></i> الرجوع للأقسام
+      </button>
+      <div class="section-heading">
+        <h2 id="selected-category-title">الأصناف</h2>
+      </div>
+      <div id="items-grid" class="items-grid"></div>
+    </section>
+
+    <!-- الأفرع وأرقام الاتصال المباشر -->
+    <section class="branches-section">
+      <div class="branches-title">
+        <i class="fa-solid fa-phone-volume"></i>
+        <span>أفرعنا - اضغط للاتصال المباشر</span>
+      </div>
+      <div class="branches-grid">
+        <a href="tel:0936400098" class="branch-btn">
+          <div class="branch-details">
+            <span class="branch-name">دمر البلد - مقابل المستوصف</span>
+            <span class="branch-phone">0936400098</span>
+          </div>
+          <div class="call-icon"><i class="fa-solid fa-phone"></i></div>
+        </a>
+
+        <a href="tel:0954444735" class="branch-btn">
+          <div class="branch-details">
+            <span class="branch-name">جسر دمر البلد - جانب كازية دعبول</span>
+            <span class="branch-phone">0954444735</span>
+          </div>
+          <div class="call-icon"><i class="fa-solid fa-phone"></i></div>
+        </a>
+
+        <a href="tel:0932999113" class="branch-btn">
+          <div class="branch-details">
+            <span class="branch-name">مشروع دمر الجزيرة 9 - جانب مطعم برادايس</span>
+            <span class="branch-phone">0932999113</span>
+          </div>
+          <div class="call-icon"><i class="fa-solid fa-phone"></i></div>
+        </a>
+
+        <a href="tel:0113133999" class="branch-btn">
+          <div class="branch-details">
+            <span class="branch-name">مشروع دمر طريق التراسات - جانب صيدلية مهند</span>
+            <span class="branch-phone">0113133999</span>
+          </div>
+          <div class="call-icon"><i class="fa-solid fa-phone"></i></div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    جميع الحقوق محفوظة &copy; مطعم ربيع الشام
+  </footer>
+
+  <!-- عارض تكبير الصورة -->
+  <div id="lightbox" onclick="closeLightbox(event)">
+    <button class="close-lightbox" onclick="closeLightbox(event)">&times;</button>
+    <img id="lightbox-img" src="" alt="صورة مكبرة" />
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBSOlkQ5b1dWTj_CxkP7EcPAh_23D32Cic",
+      authDomain: "rabee-d04f0.firebaseapp.com",
+      projectId: "rabee-d04f0",
+      storageBucket: "rabee-d04f0.firebasestorage.app",
+      messagingSenderId: "1000896434955",
+      appId: "1:1000896434955:web:b7d137dfbe87f2e994080e",
+      measurementId: "G-1XWRVF962K"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    setTimeout(() => {
+      document.getElementById("splash-screen").classList.add("hide");
+    }, 2000);
+
+    const defaultCategories = [
+      { id: "ful", name: "فول", image: "logo.png" },
+      { id: "taseya", name: "تسئية", image: "logo.png" },
+      { id: "appetizers", name: "مقبلات", image: "logo.png" },
+      { id: "sandwiches", name: "سندويش", image: "logo.png" },
+      { id: "western", name: "غربي", image: "logo.png" }
+    ];
+
+    const CAT_CACHE_KEY = "rabee_categories_cache";
+    const ITEM_CACHE_KEY = "rabee_items_cache";
+
+    let allItems = [];
+
+    function renderCategories(categories) {
+      const catGrid = document.getElementById("categories-grid");
+      catGrid.innerHTML = categories.map((cat) => `
+        <div class="category-card" onclick="openCategory('${cat.id}', '${cat.name.replace(/'/g, "\\'")}')">
+          <div class="category-img-box">
+            <img src="${cat.image || 'logo.png'}" alt="${cat.name}" loading="eager" onerror="this.src='logo.png'" />
+          </div>
+          <h3>${cat.name}</h3>
+        </div>
+      `).join("");
+    }
+
+    try {
+      const cachedCats = JSON.parse(localStorage.getItem(CAT_CACHE_KEY) || "null");
+      renderCategories(cachedCats && cachedCats.length ? cachedCats : defaultCategories);
+
+      const cachedItems = JSON.parse(localStorage.getItem(ITEM_CACHE_KEY) || "null");
+      if (Array.isArray(cachedItems)) allItems = cachedItems;
+    } catch {
+      renderCategories(defaultCategories);
+    }
+
+    async function syncFromFirebase() {
+      try {
+        const [catSnap, itemSnap] = await Promise.all([
+          getDocs(collection(db, "categories")),
+          getDocs(collection(db, "items"))
+        ]);
+
+        const categories = [];
+        catSnap.forEach((doc) => categories.push({ id: doc.id, ...doc.data() }));
+
+        const items = [];
+        itemSnap.forEach((doc) => items.push({ id: doc.id, ...doc.data() }));
+
+        if (categories.length > 0) {
+          renderCategories(categories);
+          localStorage.setItem(CAT_CACHE_KEY, JSON.stringify(categories));
+        }
+
+        allItems = items;
+        localStorage.setItem(ITEM_CACHE_KEY, JSON.stringify(items));
+      } catch (err) {
+        console.error("Sync error:", err);
+      }
+    }
+
+    syncFromFirebase();
+
+    window.openCategory = function (catId, catName) {
+      document.getElementById("categories-view").style.display = "none";
+      document.getElementById("items-view").style.display = "block";
+      document.getElementById("selected-category-title").textContent = catName;
+
+      const itemsGrid = document.getElementById("items-grid");
+      const filtered = allItems.filter((item) => item.categoryId === catId);
+
+      if (filtered.length === 0) {
+        itemsGrid.innerHTML = `<div class="empty-msg" style="grid-column: 1 / -1;">لا توجد أصناف مضافة في قسم (${catName}) حالياً.</div>`;
+        return;
+      }
+
+      itemsGrid.innerHTML = filtered.map((item) => `
+        <div class="item-card">
+          <img src="${item.image || 'logo.png'}" alt="${item.name}" onclick="openLightbox(this.src)" onerror="this.src='logo.png'" />
+          <div class="item-info">
+            <h4>${item.name}</h4>
+            <p>${item.description || ''}</p>
+            <span class="item-price">${item.price} ل.س</span>
+          </div>
+        </div>
+      `).join("");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.showCategories = function () {
+      document.getElementById("items-view").style.display = "none";
+      document.getElementById("categories-view").style.display = "block";
+    };
+
+    window.openLightbox = function (src) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox").classList.add("active");
+    };
+
+    window.closeLightbox = function (e) {
+      if (e.target.id === "lightbox" || e.target.classList.contains("close-lightbox")) {
+        document.getElementById("lightbox").classList.remove("active");
+      }
+    };
+  </script>
+</body>
+</html>
