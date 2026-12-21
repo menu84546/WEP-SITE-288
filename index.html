@@ -21,6 +21,7 @@
       --text-muted: #c4c4c4;
       --border-soft: rgba(255, 255, 255, 0.09);
       --footer-color: #777777;
+      --chip-bg: #161616;
     }
 
     :root[data-theme="light"] {
@@ -34,6 +35,7 @@
       --text-muted: #555555;
       --border-soft: rgba(227, 27, 35, 0.2);
       --footer-color: #666666;
+      --chip-bg: #ffffff;
     }
 
     :root {
@@ -41,6 +43,10 @@
       --vivid-red: #e31b23;
       --dark-red-panel: #7a0c11;
       --border-color: rgba(227, 27, 35, 0.65);
+      --fb-btn-bg: linear-gradient(135deg, #e31b23, #7a0c11);
+      --fb-btn-color: #ffffff;
+      --fb-btn-border: rgba(255, 255, 255, 0.35);
+      --fb-btn-shadow: 0 4px 14px rgba(227, 27, 35, 0.45);
     }
 
     *, *::before, *::after {
@@ -238,20 +244,30 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--vivid-red), var(--dark-red-panel));
-      color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: var(--fb-btn-bg);
+      color: var(--fb-btn-color);
+      border: 1.5px solid var(--fb-btn-border);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       text-decoration: none;
       font-size: 1.1rem;
-      box-shadow: 0 4px 14px rgba(227, 27, 35, 0.45);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: var(--fb-btn-shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      flex-shrink: 0;
     }
 
-    .fb-btn:hover {
+    .fb-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+      display: block;
+    }
+
+    .fb-btn:hover,
+    .fb-btn:active {
       transform: scale(1.07);
+      filter: brightness(1.08);
       box-shadow: 0 6px 18px rgba(227, 27, 35, 0.65);
     }
 
@@ -266,7 +282,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border-right: 4px solid var(--vivid-red);
       padding-right: 12px;
     }
@@ -274,6 +290,42 @@
     .section-heading h2 {
       font-size: 1.25rem;
       font-weight: 900;
+    }
+
+    /* شريط التنقل السريع بين الأقسام داخل شاشة الأصناف */
+    .quick-cats-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .quick-cats-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill-btn {
+      background: var(--chip-bg);
+      color: var(--text-white);
+      border: 1.5px solid var(--border-color);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .cat-pill-btn.active,
+    .cat-pill-btn:hover {
+      background: linear-gradient(135deg, var(--vivid-red), var(--dark-red-panel));
+      color: #ffffff;
+      border-color: var(--vivid-red);
     }
 
     /* ========== كروت الأقسام (متساوية الطول بالكامل) ========== */
@@ -339,23 +391,53 @@
       .category-card h3 { font-size: 1.25rem; }
     }
 
-    /* ========== شاشة الأصناف (متساوية الطول بالكامل) ========== */
-    #items-view { display: none; }
+    /* ========== شاشة الأصناف (تفتح فوراً) ========== */
+    #categories-view { display: none; }
+    #items-view { display: block; }
+
+    .top-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
 
     .back-btn {
       background: linear-gradient(135deg, var(--vivid-red), var(--dark-red-panel));
       color: #fff;
       border: none;
-      padding: 9px 18px;
+      padding: 8px 16px;
       border-radius: 99px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 16px;
       box-shadow: 0 4px 16px rgba(227, 27, 35, 0.45);
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      padding: 5px 11px;
+      border-radius: 99px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
     }
 
     .items-grid {
@@ -740,30 +822,46 @@
         <i class="fa-solid fa-sun" id="theme-icon"></i>
         <span id="theme-label">نهاري</span>
       </button>
-      <a href="https://www.facebook.com/share/1CgRKfj5C9/?mibextid=wwXIfr" target="_blank" rel="noopener" class="fb-btn" title="صفحتنا على فيسبوك">
-        <i class="fa-brands fa-facebook-f"></i>
+      <a href="https://www.facebook.com/share/1CgRKfj5C9/?mibextid=wwXIfr" target="_blank" rel="noopener" class="fb-btn" title="صفحتنا على فيسبوك" aria-label="صفحتنا على فيسبوك">
+        <svg viewBox="0 0 320 512" aria-hidden="true">
+          <path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z" />
+        </svg>
       </a>
     </div>
   </header>
 
   <main class="container">
-    <!-- الشاشة الأولى: كروت الأقسام -->
-    <section id="categories-view">
-      <div class="section-heading">
-        <h2>أقسام القائمة</h2>
-      </div>
-      <div id="categories-grid" class="categories-grid"></div>
-    </section>
-
-    <!-- الشاشة الثانية: أصناف القسم المحدد -->
+    <!-- شاشة الأصناف (تفتح فوراً) -->
     <section id="items-view">
-      <button class="back-btn" onclick="showCategories()">
-        <i class="fa-solid fa-arrow-right"></i> الرجوع للأقسام
-      </button>
+      <div class="top-actions-row">
+        <button class="back-btn" onclick="showCategories()">
+          <i class="fa-solid fa-th-large"></i> عرض كل الأقسام
+        </button>
+        <span class="live-badge" id="sync-status">
+          <span class="live-dot"></span>
+          <span>محدّث مباشر من الإدارة</span>
+        </span>
+      </div>
+
+      <div id="quick-cats-bar" class="quick-cats-bar"></div>
+
       <div class="section-heading">
         <h2 id="selected-category-title">الأصناف</h2>
       </div>
       <div id="items-grid" class="items-grid"></div>
+    </section>
+
+    <!-- شاشة الأقسام الكاملة -->
+    <section id="categories-view">
+      <div class="top-actions-row">
+        <button class="back-btn" onclick="openDefaultItemsView()">
+          <i class="fa-solid fa-utensils"></i> العودة للأصناف مباشرة
+        </button>
+      </div>
+      <div class="section-heading">
+        <h2>أقسام القائمة</h2>
+      </div>
+      <div id="categories-grid" class="categories-grid"></div>
     </section>
 
     <!-- الأفرع وأرقام الاتصال والمواقع على خرائط غوغل -->
@@ -848,7 +946,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBSOlkQ5b1dWTj_CxkP7EcPAh_23D32Cic",
@@ -900,11 +998,13 @@
       { id: "western", name: "غربي", image: "logo.png" }
     ];
 
-    const CAT_CACHE_KEY = "rabee_categories_cache";
-    const ITEM_CACHE_KEY = "rabee_items_cache";
+    const CAT_CACHE_KEY = "rabee_categories_cache_v2";
+    const ITEM_CACHE_KEY = "rabee_items_cache_v2";
 
+    let categories = [...defaultCategories];
     let allItems = [];
-    let currentCategoryName = "";
+    let currentCategoryId = defaultCategories[0].id;
+    let currentCategoryName = defaultCategories[0].name;
 
     function escapeAttr(str) {
       return String(str || "")
@@ -915,7 +1015,7 @@
         .replace(/>/g, "&gt;");
     }
 
-    function renderCategories(categories) {
+    function renderCategoriesGrid() {
       const catGrid = document.getElementById("categories-grid");
       catGrid.innerHTML = categories.map((cat) => `
         <div class="category-card" onclick="openCategory('${escapeAttr(cat.id)}', '${escapeAttr(cat.name)}')">
@@ -927,54 +1027,27 @@
       `).join("");
     }
 
-    try {
-      const cachedCats = JSON.parse(localStorage.getItem(CAT_CACHE_KEY) || "null");
-      renderCategories(cachedCats && cachedCats.length ? cachedCats : defaultCategories);
-
-      const cachedItems = JSON.parse(localStorage.getItem(ITEM_CACHE_KEY) || "null");
-      if (Array.isArray(cachedItems)) allItems = cachedItems;
-    } catch {
-      renderCategories(defaultCategories);
+    function renderQuickCatsBar() {
+      const bar = document.getElementById("quick-cats-bar");
+      bar.innerHTML = categories.map((cat) => {
+        const isActive = cat.id === currentCategoryId ? "active" : "";
+        return `
+          <button type="button" class="cat-pill-btn ${isActive}" onclick="openCategory('${escapeAttr(cat.id)}', '${escapeAttr(cat.name)}', false)">
+            ${cat.name}
+          </button>
+        `;
+      }).join("");
     }
 
-    async function syncFromFirebase() {
-      try {
-        const [catSnap, itemSnap] = await Promise.all([
-          getDocs(collection(db, "categories")),
-          getDocs(collection(db, "items"))
-        ]);
-
-        const categories = [];
-        catSnap.forEach((doc) => categories.push({ id: doc.id, ...doc.data() }));
-
-        const items = [];
-        itemSnap.forEach((doc) => items.push({ id: doc.id, ...doc.data() }));
-
-        if (categories.length > 0) {
-          renderCategories(categories);
-          localStorage.setItem(CAT_CACHE_KEY, JSON.stringify(categories));
-        }
-
-        allItems = items;
-        localStorage.setItem(ITEM_CACHE_KEY, JSON.stringify(items));
-      } catch (err) {
-        console.error("Sync error:", err);
-      }
-    }
-
-    syncFromFirebase();
-
-    window.openCategory = function (catId, catName) {
-      currentCategoryName = catName;
-      document.getElementById("categories-view").style.display = "none";
-      document.getElementById("items-view").style.display = "block";
-      document.getElementById("selected-category-title").textContent = catName;
-
+    function renderItemsForCurrentCategory() {
       const itemsGrid = document.getElementById("items-grid");
-      const filtered = allItems.filter((item) => item.categoryId === catId);
+      document.getElementById("selected-category-title").textContent = currentCategoryName;
+      renderQuickCatsBar();
+
+      const filtered = allItems.filter((item) => item.categoryId === currentCategoryId);
 
       if (filtered.length === 0) {
-        itemsGrid.innerHTML = `<div class="empty-msg" style="grid-column: 1 / -1;">لا توجد أصناف مضافة في قسم (${catName}) حالياً.</div>`;
+        itemsGrid.innerHTML = `<div class="empty-msg" style="grid-column: 1 / -1;">لا توجد أصناف مضافة في قسم (${currentCategoryName}) حالياً.</div>`;
         return;
       }
 
@@ -993,7 +1066,83 @@
           </div>
         </div>
       `).join("");
+    }
 
+    // قراءة الكاش المحدث فقط عند الإقلاع ثم مزامنة مباشرة حية من Firestore
+    try {
+      const cachedCats = JSON.parse(localStorage.getItem(CAT_CACHE_KEY) || "null");
+      if (Array.isArray(cachedCats) && cachedCats.length > 0) {
+        categories = cachedCats;
+      }
+      const cachedItems = JSON.parse(localStorage.getItem(ITEM_CACHE_KEY) || "null");
+      if (Array.isArray(cachedItems)) {
+        allItems = cachedItems;
+      }
+    } catch {}
+
+    currentCategoryId = categories[0]?.id || "ful";
+    currentCategoryName = categories[0]?.name || "فول";
+    renderCategoriesGrid();
+    renderItemsForCurrentCategory();
+
+    // الاستماع اللحظي لتحديثات الأقسام والأصناف من لوحة الإدارة بدون عرض بيانات قديمة محذوفة
+    onSnapshot(collection(db, "categories"), (snap) => {
+      const freshCats = [];
+      snap.forEach((doc) => freshCats.push({ id: doc.id, ...doc.data() }));
+
+      if (freshCats.length > 0) {
+        categories = freshCats;
+        localStorage.setItem(CAT_CACHE_KEY, JSON.stringify(freshCats));
+
+        const stillExists = categories.some((c) => c.id === currentCategoryId);
+        if (!stillExists) {
+          currentCategoryId = categories[0].id;
+          currentCategoryName = categories[0].name;
+        } else {
+          const matched = categories.find((c) => c.id === currentCategoryId);
+          if (matched) currentCategoryName = matched.name;
+        }
+      } else {
+        categories = [...defaultCategories];
+        localStorage.removeItem(CAT_CACHE_KEY);
+      }
+
+      renderCategoriesGrid();
+      renderItemsForCurrentCategory();
+    }, (err) => {
+      console.error("Categories live sync error:", err);
+    });
+
+    onSnapshot(collection(db, "items"), (snap) => {
+      const freshItems = [];
+      snap.forEach((doc) => freshItems.push({ id: doc.id, ...doc.data() }));
+
+      allItems = freshItems;
+      localStorage.setItem(ITEM_CACHE_KEY, JSON.stringify(freshItems));
+      renderItemsForCurrentCategory();
+    }, (err) => {
+      console.error("Items live sync error:", err);
+    });
+
+    window.openCategory = function (catId, catName, shouldScroll = true) {
+      currentCategoryId = catId;
+      currentCategoryName = catName;
+      document.getElementById("categories-view").style.display = "none";
+      document.getElementById("items-view").style.display = "block";
+      renderItemsForCurrentCategory();
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
+    window.openDefaultItemsView = function () {
+      if (categories.length > 0) {
+        currentCategoryId = categories[0].id;
+        currentCategoryName = categories[0].name;
+      }
+      document.getElementById("categories-view").style.display = "none";
+      document.getElementById("items-view").style.display = "block";
+      renderItemsForCurrentCategory();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
