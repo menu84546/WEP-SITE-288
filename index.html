@@ -43,7 +43,7 @@
       --border-color: rgba(227, 27, 35, 0.65);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -276,24 +276,26 @@
       font-weight: 900;
     }
 
-    /* ========== كروت الأقسام ========== */
+    /* ========== كروت الأقسام (متساوية الطول بالكامل) ========== */
     .categories-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 14px;
-      align-items: start;
+      align-items: stretch;
     }
 
     .category-card {
       background: linear-gradient(180deg, #9d1117 0%, #5c080c 100%);
       border: 2px solid #e0242b;
       border-radius: 18px;
-      padding: 8px 8px 11px;
+      padding: 8px 8px 12px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
+      height: 100%;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
@@ -307,14 +309,17 @@
 
     .category-img-box {
       width: 100%;
+      aspect-ratio: 4 / 3;
       border-radius: 12px;
       overflow: hidden;
-      line-height: 0;
+      background: #140506;
+      flex-shrink: 0;
     }
 
     .category-img-box img {
       width: 100%;
-      height: auto;
+      height: 100%;
+      object-fit: cover;
       display: block;
       filter: saturate(1.15) contrast(1.05);
     }
@@ -325,6 +330,7 @@
       color: #ffffff;
       text-align: center;
       line-height: 1.25;
+      margin: auto 0;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
     }
 
@@ -333,7 +339,7 @@
       .category-card h3 { font-size: 1.25rem; }
     }
 
-    /* ========== شاشة الأصناف ========== */
+    /* ========== شاشة الأصناف (متساوية الطول بالكامل) ========== */
     #items-view { display: none; }
 
     .back-btn {
@@ -372,6 +378,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
+      height: 100%;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
       transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.25s ease;
     }
@@ -384,15 +391,18 @@
     .item-img-box {
       position: relative;
       width: 100%;
+      aspect-ratio: 4 / 3;
       border-radius: 12px;
       overflow: hidden;
-      line-height: 0;
+      background: #121212;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .item-img-box img {
       width: 100%;
-      height: auto;
+      height: 100%;
+      object-fit: cover;
       display: block;
       filter: saturate(1.18) contrast(1.05);
     }
@@ -433,11 +443,12 @@
       font-size: 0.78rem;
       color: var(--text-muted);
       line-height: 1.35;
+      margin-top: 3px;
     }
 
     .item-price {
       display: inline-block;
-      margin: 2px auto 0;
+      margin: auto auto 0;
       background: linear-gradient(135deg, var(--vivid-red), var(--dark-red-panel));
       color: #ffffff;
       padding: 4px 12px;
@@ -457,7 +468,7 @@
       border: 1px dashed var(--border-color);
     }
 
-    /* ========== قسم الأفرع وأرقام الاتصال (مصغرة + موقع + خرائط غوغل) ========== */
+    /* ========== قسم الأفرع وأرقام الاتصال ========== */
     .branches-section {
       margin-top: 28px;
       background: var(--card-bg);
@@ -483,6 +494,7 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 8px;
+      align-items: stretch;
     }
 
     @media (min-width: 640px) {
@@ -494,6 +506,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      height: 100%;
       background: var(--bg-dark);
       border: 1px solid var(--border-soft);
       border-radius: 12px;
