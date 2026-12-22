@@ -251,6 +251,7 @@
     .btn-secondary:hover { background: #3b3b3b; }
     .btn-danger { background: #991b1b; padding: 7px 11px; font-size: 0.8rem; }
     .btn-edit { background: #2563eb; padding: 7px 11px; font-size: 0.8rem; }
+    .btn-order-save { background: var(--green); padding: 7px 10px; font-size: 0.8rem; }
 
     /* كرت تعديل المنتج السريع */
     .quick-edit-card {
@@ -282,7 +283,7 @@
 
     .quick-inputs-row {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: 1.4fr 1fr 0.65fr;
       gap: 8px;
     }
 
@@ -303,29 +304,54 @@
       font-weight: 700;
     }
 
+    .order-badge {
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fbbf24;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
     /* قائمة الأقسام */
     .list-item {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       background: var(--card-2);
       border: 1px solid #2a2a2a;
       padding: 10px 12px;
       border-radius: 14px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .list-item img {
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       border-radius: 11px;
       object-fit: cover;
       border: 1px solid var(--red);
       flex-shrink: 0;
     }
 
-    .list-info { flex: 1; }
-    .list-info h4 { font-size: 0.98rem; font-weight: 800; }
+    .list-info { flex: 1; min-width: 110px; }
+    .list-info h4 { font-size: 0.96rem; font-weight: 800; }
+
+    .cat-order-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cat-order-box input {
+      width: 60px;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 800;
+    }
+
     .actions { display: flex; gap: 6px; }
 
     .preview-img {
@@ -408,7 +434,7 @@
       </button>
     </div>
 
-    <!-- 1. قسم تعديل الأسعار والأسماء حسب القسم -->
+    <!-- 1. قسم تعديل الأسعار والأسماء والترتيب حسب القسم -->
     <div id="prices-panel" class="panel active">
       <div class="card">
         <h3>
@@ -419,7 +445,7 @@
       </div>
     </div>
 
-    <!-- 2. قسم إضافة منتج (وأيضاً تعديل تفاصيل منتج عند الضغط على تعديل كامل) -->
+    <!-- 2. قسم إضافة منتج -->
     <div id="add-product-panel" class="panel">
       <div class="card">
         <h3 id="item-form-title">إضافة منتج جديد</h3>
@@ -431,8 +457,16 @@
         <label>اسم المنتج</label>
         <input type="text" id="item-name" placeholder="مثال: فول بالطحينة، مسبحة شامية..." />
 
-        <label>السعر (ل.س)</label>
-        <input type="text" id="item-price" placeholder="مثال: 20000" />
+        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:10px;">
+          <div>
+            <label>السعر (ل.س)</label>
+            <input type="text" id="item-price" placeholder="مثال: 20000" />
+          </div>
+          <div>
+            <label>الترتيب (رقم)</label>
+            <input type="number" id="item-order" placeholder="1" min="0" value="1" />
+          </div>
+        </div>
 
         <label>وصف مختصر (اختياري)</label>
         <textarea id="item-desc" rows="2" placeholder="وصف قصير للمنتج..."></textarea>
@@ -458,8 +492,16 @@
         <h3 id="cat-form-title">إضافة / تعديل قسم</h3>
         <input type="hidden" id="cat-edit-id" />
 
-        <label>اسم القسم</label>
-        <input type="text" id="cat-name" placeholder="مثال: فول، تسئية، مقبلات، سندويش، غربي" />
+        <div style="display:grid; grid-template-columns: 1.8fr 1fr; gap:10px;">
+          <div>
+            <label>اسم القسم</label>
+            <input type="text" id="cat-name" placeholder="مثال: فول، تسئية، مقبلات..." />
+          </div>
+          <div>
+            <label>الترتيب (رقم)</label>
+            <input type="number" id="cat-order" placeholder="1" min="0" value="1" />
+          </div>
+        </div>
 
         <label>صورة القسم من الاستديو (تُضغط تلقائياً)</label>
         <input type="file" id="cat-image-input" accept="image/*" />
@@ -479,7 +521,7 @@
       </div>
 
       <div class="card">
-        <h3>الأقسام الحالية</h3>
+        <h3>الأقسام الحالية (مرتبة حسب الرقم)</h3>
         <div id="categories-list"></div>
       </div>
     </div>
@@ -510,11 +552,11 @@
     const ITEM_CACHE_KEY = "rabee_items_cache";
 
     const defaultCategories = [
-      { id: "ful", name: "فول", image: "logo.png" },
-      { id: "taseya", name: "تسئية", image: "logo.png" },
-      { id: "appetizers", name: "مقبلات", image: "logo.png" },
-      { id: "sandwiches", name: "سندويش", image: "logo.png" },
-      { id: "western", name: "غربي", image: "logo.png" }
+      { id: "ful", name: "فول", image: "logo.png", order: 1 },
+      { id: "taseya", name: "تسئية", image: "logo.png", order: 2 },
+      { id: "appetizers", name: "مقبلات", image: "logo.png", order: 3 },
+      { id: "sandwiches", name: "سندويش", image: "logo.png", order: 4 },
+      { id: "western", name: "غربي", image: "logo.png", order: 5 }
     ];
 
     let categoriesCache = [];
@@ -522,6 +564,15 @@
     let activeFilterCatId = "ALL";
     let currentCatImage = "";
     let currentItemImage = "";
+
+    // دالة مساعدة للترتيب حسب الرقم
+    function sortByOrder(arr) {
+      return [...arr].sort((a, b) => {
+        const orderA = Number.isFinite(Number(a.order)) && a.order !== "" && a.order !== undefined ? Number(a.order) : 999;
+        const orderB = Number.isFinite(Number(b.order)) && b.order !== "" && b.order !== undefined ? Number(b.order) : 999;
+        return orderA - orderB;
+      });
+    }
 
     function showToast(msg, isError = false) {
       const toast = document.getElementById("toast");
@@ -612,10 +663,10 @@
     function hydrateFromCache() {
       try {
         const cats = JSON.parse(localStorage.getItem(CAT_CACHE_KEY) || "null");
-        categoriesCache = Array.isArray(cats) && cats.length ? cats : defaultCategories;
+        categoriesCache = Array.isArray(cats) && cats.length ? sortByOrder(cats) : defaultCategories;
 
         const items = JSON.parse(localStorage.getItem(ITEM_CACHE_KEY) || "null");
-        itemsCache = Array.isArray(items) ? items : [];
+        itemsCache = Array.isArray(items) ? sortByOrder(items) : [];
       } catch {
         categoriesCache = defaultCategories;
         itemsCache = [];
@@ -650,11 +701,11 @@
         itemSnap.forEach((d) => cloudItems.push({ id: d.id, ...d.data() }));
 
         if (cloudCats.length > 0) {
-          categoriesCache = cloudCats;
+          categoriesCache = sortByOrder(cloudCats);
           localStorage.setItem(CAT_CACHE_KEY, JSON.stringify(categoriesCache));
         }
 
-        itemsCache = cloudItems;
+        itemsCache = sortByOrder(cloudItems);
         localStorage.setItem(ITEM_CACHE_KEY, JSON.stringify(itemsCache));
 
         renderAllViews();
@@ -666,6 +717,8 @@
     }
 
     function renderAllViews() {
+      categoriesCache = sortByOrder(categoriesCache);
+      itemsCache = sortByOrder(itemsCache);
       renderQuickFilterBar();
       renderQuickItemsList();
       renderCategorySelect();
@@ -693,7 +746,7 @@
       renderQuickItemsList();
     };
 
-    // عرض منتجات القسم المحدد لتعديل الاسم والسعر بسرعة فائقة
+    // عرض منتجات القسم المحدد لتعديل الاسم والسعر والترتيب بسرعة فائقة
     function renderQuickItemsList() {
       const container = document.getElementById("quick-items-list");
       const list = activeFilterCatId === "ALL"
@@ -707,12 +760,14 @@
 
       container.innerHTML = list.map((item) => {
         const cat = categoriesCache.find((c) => c.id === item.categoryId);
+        const orderVal = item.order !== undefined && item.order !== "" ? item.order : 999;
         return `
           <div class="quick-edit-card" id="quick-card-${item.id}">
             <div class="quick-edit-top">
               <img src="${item.image || 'logo.png'}" onerror="this.src='logo.png'" />
               <div style="flex:1;">
                 <span class="cat-badge">${cat ? cat.name : "قسم"}</span>
+                <span class="order-badge">#${orderVal}</span>
               </div>
               <div style="display:flex; gap:6px;">
                 <button class="btn btn-edit" onclick="editItemFull('${item.id}')" title="تعديل الصورة أو الوصف">
@@ -733,10 +788,14 @@
                 <label style="margin-top:0;">السعر (ل.س)</label>
                 <input type="text" id="q-price-${item.id}" value="${(item.price || '').replace(/"/g, '&quot;')}" />
               </div>
+              <div>
+                <label style="margin-top:0;">الترتيب</label>
+                <input type="number" id="q-order-${item.id}" value="${orderVal}" min="0" style="text-align:center;" />
+              </div>
             </div>
 
             <div class="quick-actions-row">
-              <span style="font-size:0.78rem; color:var(--muted);">تعديل فوري للاسم والسعر</span>
+              <span style="font-size:0.78rem; color:var(--muted);">تعديل فوري للاسم والسعر والترتيب</span>
               <button class="btn btn-save-fast" onclick="quickSaveItem('${item.id}')">
                 <i class="fa-solid fa-bolt"></i> حفظ سريع
               </button>
@@ -749,18 +808,22 @@
     window.quickSaveItem = async function (id) {
       const name = document.getElementById(`q-name-${id}`).value.trim();
       const price = document.getElementById(`q-price-${id}`).value.trim();
+      const orderRaw = document.getElementById(`q-order-${id}`).value;
+      const order = orderRaw !== "" ? Number(orderRaw) : 999;
+
       if (!name || !price) {
         showToast("يرجى إدخال الاسم والسعر", true);
         return;
       }
 
-      // تحديث فوري محلياً
-      itemsCache = itemsCache.map((i) => (i.id === id ? { ...i, name, price } : i));
+      // تحديث فوري محلياً وإعادة الترتيب
+      itemsCache = sortByOrder(itemsCache.map((i) => (i.id === id ? { ...i, name, price, order } : i)));
       localStorage.setItem(ITEM_CACHE_KEY, JSON.stringify(itemsCache));
-      showToast("تم التحديث فوراً!");
+      renderQuickItemsList();
+      showToast("تم التحديث والترتيب فوراً!");
 
       try {
-        await updateDoc(doc(db, "items", id), { name, price });
+        await updateDoc(doc(db, "items", id), { name, price, order });
       } catch (err) {
         console.error(err);
         showToast("تعذر الحفظ في السحابة، تحقق من الصلاحيات", true);
@@ -778,6 +841,8 @@
       const categoryId = document.getElementById("item-category").value;
       const name = document.getElementById("item-name").value.trim();
       const price = document.getElementById("item-price").value.trim();
+      const orderRaw = document.getElementById("item-order").value;
+      const order = orderRaw !== "" ? Number(orderRaw) : 999;
       const description = document.getElementById("item-desc").value.trim();
 
       if (!categoryId || !name || !price) {
@@ -792,6 +857,7 @@
             categoryId,
             name,
             price,
+            order,
             description,
             image: currentItemImage || existing.image || ""
           };
@@ -803,6 +869,7 @@
             categoryId,
             name,
             price,
+            order,
             description,
             image: currentItemImage || ""
           };
@@ -811,6 +878,7 @@
           showToast("تمت إضافة المنتج بنجاح");
         }
 
+        itemsCache = sortByOrder(itemsCache);
         localStorage.setItem(ITEM_CACHE_KEY, JSON.stringify(itemsCache));
         resetItemForm();
         renderAllViews();
@@ -830,6 +898,7 @@
       document.getElementById("item-category").value = item.categoryId;
       document.getElementById("item-name").value = item.name || "";
       document.getElementById("item-price").value = item.price || "";
+      document.getElementById("item-order").value = item.order !== undefined ? item.order : 999;
       document.getElementById("item-desc").value = item.description || "";
       document.getElementById("item-form-title").textContent = "تعديل بيانات المنتج";
       document.getElementById("cancel-item-btn").style.display = "inline-flex";
@@ -862,6 +931,7 @@
       document.getElementById("item-edit-id").value = "";
       document.getElementById("item-name").value = "";
       document.getElementById("item-price").value = "";
+      document.getElementById("item-order").value = "1";
       document.getElementById("item-desc").value = "";
       document.getElementById("item-image-input").value = "";
       document.getElementById("item-preview").style.display = "none";
@@ -870,26 +940,55 @@
       currentItemImage = "";
     };
 
-    // إدارة الأقسام
+    // إدارة الأقسام مع مربع الترتيب السريع
     function renderCategoriesAdmin() {
       const list = document.getElementById("categories-list");
-      list.innerHTML = categoriesCache.map((cat) => `
-        <div class="list-item">
-          <img src="${cat.image || 'logo.png'}" onerror="this.src='logo.png'" />
-          <div class="list-info">
-            <h4>${cat.name}</h4>
+      list.innerHTML = categoriesCache.map((cat) => {
+        const orderVal = cat.order !== undefined && cat.order !== "" ? cat.order : 999;
+        return `
+          <div class="list-item">
+            <img src="${cat.image || 'logo.png'}" onerror="this.src='logo.png'" />
+            <div class="list-info">
+              <h4>${cat.name}</h4>
+            </div>
+            <div class="cat-order-box" title="رقم ترتيب القسم">
+              <input type="number" id="cat-q-order-${cat.id}" value="${orderVal}" min="0" />
+              <button class="btn btn-order-save" onclick="quickSaveCatOrder('${cat.id}')">
+                <i class="fa-solid fa-check"></i>
+              </button>
+            </div>
+            <div class="actions">
+              <button class="btn btn-edit" onclick="editCategory('${cat.id}')">تعديل</button>
+              <button class="btn btn-danger" onclick="deleteCategory('${cat.id}')">حذف</button>
+            </div>
           </div>
-          <div class="actions">
-            <button class="btn btn-edit" onclick="editCategory('${cat.id}')">تعديل</button>
-            <button class="btn btn-danger" onclick="deleteCategory('${cat.id}')">حذف</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
+
+    window.quickSaveCatOrder = async function (id) {
+      const orderRaw = document.getElementById(`cat-q-order-${id}`).value;
+      const order = orderRaw !== "" ? Number(orderRaw) : 999;
+
+      categoriesCache = sortByOrder(categoriesCache.map((c) => (c.id === id ? { ...c, order } : c)));
+      localStorage.setItem(CAT_CACHE_KEY, JSON.stringify(categoriesCache));
+      renderAllViews();
+      showToast("تم تحديث ترتيب القسم!");
+
+      try {
+        await updateDoc(doc(db, "categories", id), { order });
+      } catch (err) {
+        console.error(err);
+        showToast("تعذر حفظ الترتيب في السحابة", true);
+      }
+    };
 
     document.getElementById("save-cat-btn").addEventListener("click", async () => {
       const editId = document.getElementById("cat-edit-id").value;
       const name = document.getElementById("cat-name").value.trim();
+      const orderRaw = document.getElementById("cat-order").value;
+      const order = orderRaw !== "" ? Number(orderRaw) : 999;
+
       if (!name) {
         showToast("يرجى إدخال اسم القسم", true);
         return;
@@ -898,17 +997,18 @@
       try {
         if (editId) {
           const existing = categoriesCache.find((c) => c.id === editId) || {};
-          const updated = { name, image: currentCatImage || existing.image || "logo.png" };
+          const updated = { name, order, image: currentCatImage || existing.image || "logo.png" };
           await updateDoc(doc(db, "categories", editId), updated);
           categoriesCache = categoriesCache.map((c) => (c.id === editId ? { id: editId, ...updated } : c));
           showToast("تم تعديل القسم");
         } else {
-          const newCat = { name, image: currentCatImage || "logo.png" };
+          const newCat = { name, order, image: currentCatImage || "logo.png" };
           const ref = await addDoc(collection(db, "categories"), newCat);
           categoriesCache.push({ id: ref.id, ...newCat });
           showToast("تمت إضافة القسم");
         }
 
+        categoriesCache = sortByOrder(categoriesCache);
         localStorage.setItem(CAT_CACHE_KEY, JSON.stringify(categoriesCache));
         resetCatForm();
         renderAllViews();
@@ -925,11 +1025,11 @@
         snap.forEach((d) => existingNames.push(d.data().name));
 
         const toAdd = [
-          { name: "فول", image: "logo.png" },
-          { name: "تسئية", image: "logo.png" },
-          { name: "مقبلات", image: "logo.png" },
-          { name: "سندويش", image: "logo.png" },
-          { name: "غربي", image: "logo.png" }
+          { name: "فول", image: "logo.png", order: 1 },
+          { name: "تسئية", image: "logo.png", order: 2 },
+          { name: "مقبلات", image: "logo.png", order: 3 },
+          { name: "سندويش", image: "logo.png", order: 4 },
+          { name: "غربي", image: "logo.png", order: 5 }
         ];
 
         for (const c of toAdd) {
@@ -950,6 +1050,7 @@
       if (!cat) return;
       document.getElementById("cat-edit-id").value = cat.id;
       document.getElementById("cat-name").value = cat.name || "";
+      document.getElementById("cat-order").value = cat.order !== undefined ? cat.order : 999;
       document.getElementById("cat-form-title").textContent = "تعديل القسم";
       document.getElementById("cancel-cat-btn").style.display = "inline-flex";
       currentCatImage = "";
@@ -979,6 +1080,7 @@
     window.resetCatForm = function () {
       document.getElementById("cat-edit-id").value = "";
       document.getElementById("cat-name").value = "";
+      document.getElementById("cat-order").value = "1";
       document.getElementById("cat-image-input").value = "";
       document.getElementById("cat-preview").style.display = "none";
       document.getElementById("cat-form-title").textContent = "إضافة / تعديل قسم";
